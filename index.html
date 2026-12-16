@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>ことばの輪 — つなげる知識、ひろげる輪</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#0B192C;--navy2:#102A4C;--navy3:#163A69;--em:#10b981;--em2:#34d399;--cyan:#22d3ee;--ink:#1e293b;--mut:#64748b;--line:#e2e8f0;--bg:#f8fafc}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:36px}
+input,textarea,select{font:inherit;font-size:16px}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+header{position:sticky;top:0;z-index:40;background:linear-gradient(90deg,var(--navy),var(--navy2),var(--navy3));color:#fff;box-shadow:0 2px 10px rgba(11,25,44,.25)}
+.hwrap{max-width:1024px;margin:0 auto;padding:0 16px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:6px 2px;text-align:left}
+.ringmark{position:relative;width:36px;height:36px;display:grid;place-items:center;font-weight:900;font-size:16px}
+.ringmark:before{content:"";position:absolute;inset:0;border:3px solid var(--em2);border-radius:50%}
+.ringmark:after{content:"";position:absolute;inset:6px;border:2px solid #67e8f9;border-radius:50%;opacity:.85}
+.logo b{font-size:21px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#cffafe,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:10px;color:rgba(165,243,252,.9);font-weight:600}
+.pcnav{display:none;gap:4px;background:rgba(255,255,255,.1);padding:4px;border-radius:999px}
+.pcnav button{border:0;background:transparent;color:#cffafe;padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;display:flex;gap:7px;align-items:center}
+.pcnav button.on{background:var(--em2);color:#0f172a}
+.streak{display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.streak .ic{color:#fbbf24;fill:#fbbf24;width:16px;height:16px}
+main{max-width:1024px;margin:0 auto;padding:24px 16px 110px}
+.hero{background:linear-gradient(135deg,#0F2544,#1D4880);border-radius:18px;padding:22px;color:#fff;box-shadow:0 10px 24px rgba(15,37,68,.25);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-30px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(52,211,153,.16);filter:blur(4px)}
+.hero .badge{position:relative;display:inline-flex;gap:6px;align-items:center;background:rgba(52,211,153,.18);border:1px solid rgba(110,231,183,.4);color:#6ee7b7;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
+.hero h1{position:relative;font-size:23px;margin:12px 0 14px}
+.search{position:relative}
+.search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#94a3b8;width:20px;height:20px}
+.search input{width:100%;padding:13px 76px 13px 42px;border:0;border-radius:12px;background:#fff;color:var(--ink);outline:none}
+.search input:focus{box-shadow:0 0 0 3px var(--em2)}
+.search .clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:#f1f5f9;color:var(--mut);font-size:12px;padding:5px 9px;border-radius:7px;min-height:32px}
+.sample-note{position:relative;font-size:11px;color:rgba(207,250,254,.75);margin:10px 2px 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:20px 0 14px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;color:#475569;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700}
+.chip.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.clipfilter{border:1px solid var(--line);background:#fff;color:#334155;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.clipfilter.on{background:var(--em);color:#fff;border-color:var(--em)}
+.clipfilter .ic{width:15px;height:15px;color:#059669}.clipfilter.on .ic{color:#fff;fill:#fff}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 1px 3px rgba(15,23,42,.05);display:flex;flex-direction:column}
+.meta{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:10px}
+.tagsrow{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:7px;background:#eff6ff;color:var(--navy2);border:1px solid #dbeafe;display:inline-flex;gap:4px;align-items:center}
+.pill.gray{background:#f1f5f9;color:#475569;border-color:transparent;font-weight:600}
+.pill.amber{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.pill .ic{width:12px;height:12px}
+.clipbtn{display:flex;gap:5px;align-items:center;border:1px solid var(--line);background:#fff;color:var(--mut);font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;min-height:32px}
+.clipbtn.on{background:#ecfdf5;color:#047857;border-color:#6ee7b7}
+.clipbtn .ic{width:14px;height:14px}.clipbtn.on .ic{fill:var(--em);color:var(--em)}
+.card h2{font-size:17px;line-height:1.45;margin:0 0 6px;color:#0f172a}
+.desc{font-size:13px;color:var(--mut);line-height:1.6;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hashtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.hashtags span{font-size:11px;color:#0e7490;background:rgba(236,254,255,.9);padding:3px 8px;border-radius:5px}
+.cardfoot{margin-top:auto;border-top:1px solid #f1f5f9;padding-top:12px}
+.author{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:8px;gap:8px}
+.author .who{display:flex;align-items:center;gap:6px;min-width:0}
+.avatar{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--navy2),#0891b2);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.abadge{background:#f1f5f9;color:var(--mut);padding:2px 6px;border-radius:5px;font-size:10px;white-space:nowrap}
+.rate{color:#94a3b8;white-space:nowrap}.rate b{color:#059669}
+.bar{height:6px;background:#f1f5f9;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#06b6d4,var(--em2));border-radius:99px;transition:width .4s}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.navy{background:var(--navy2);color:#fff}.btn.navy .ic{color:#67e8f9}
+.btn.em{background:var(--em);color:#fff}
+.btn.light{background:#f1f5f9;color:#334155}
+.btn.amber{background:#f59e0b;color:#fff}
+.btn.rose{background:#f43f5e;color:#fff}
+.empty{background:#fff;border:1px solid var(--line);border-radius:18px;padding:44px 20px;text-align:center}
+.empty .ic{width:40px;height:40px;color:#cbd5e1}
+.empty h3{margin:12px 0 6px}.empty p{color:var(--mut);font-size:14px;line-height:1.7}
+h1.page{font-size:21px;margin:0 0 4px;color:#0f172a}
+.sub{font-size:13px;color:var(--mut);margin:0 0 18px}
+.reviewbox{background:rgba(255,251,235,.95);border:1px solid #fde68a;border-radius:18px;padding:18px;margin-bottom:20px}
+.reviewbox h2{font-size:15px;color:#92400e;margin:0 0 4px;display:flex;gap:7px;align-items:center}
+.reviewbox p{font-size:12px;color:#b45309;margin:0 0 12px}
+.reviewitem{background:#fff;border:1px solid rgba(253,230,138,.8);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.reviewitem b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reviewitem span{font-size:12px;color:#d97706;font-weight:700}
+.reviewitem button{border:0;background:#f59e0b;color:#fff;font-weight:800;font-size:12px;padding:8px 13px;border-radius:9px;flex:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transition:transform .25s}
+body.kb .bottomnav{transform:translateY(115%)}
+.bottomnav .row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:560px;margin:0 auto}
+.bottomnav button{border:0;background:none;color:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:12px;font-size:11px;font-weight:600}
+.bottomnav button .ic{width:21px;height:21px;padding:3px;border-radius:8px;box-sizing:content-box}
+.bottomnav button.on{color:var(--navy2);font-weight:800}
+.bottomnav button.on .ic{background:#d1fae5;color:#047857}
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(15,23,42,.96);color:#fff;padding:11px 20px;border-radius:999px;border:1px solid rgba(52,211,153,.4);font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 12px 28px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast .ic{color:var(--em2);width:16px;height:16px}
+.study{max-width:672px;margin:0 auto}
+.studyhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
+.backbtn{display:flex;gap:4px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:14px;font-weight:800;color:#475569;box-shadow:0 1px 2px rgba(0,0,0,.04);flex:none}
+.studyhead .ttl{text-align:center;flex:1;min-width:0}
+.studyhead .ttl small{color:#0e7490;font-weight:800;font-size:12px}
+.studyhead .ttl h2{font-size:15px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reviewtoggle{display:flex;gap:5px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;font-weight:800;color:#334155;flex:none}
+.reviewtoggle.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.reviewtoggle:disabled{background:#f1f5f9;color:#94a3b8}
+.progressrow{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--mut);margin-bottom:6px}
+.bigbar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bigbar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),#06b6d4,var(--em2));transition:width .3s}
+.bigbar.em i{background:var(--em)}
+.flipwrap{perspective:1000px;height:340px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.flipinner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flipinner.flipped{transform:rotateY(180deg)}
+.flipinner.noanim{transition:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
+.face.front{background:#fff;border:2px solid var(--line);box-shadow:0 10px 24px rgba(15,23,42,.08)}
+.face.back{background:linear-gradient(135deg,#0F2544,#193B68);color:#fff;border:2px solid rgba(34,211,238,.4);box-shadow:0 14px 28px rgba(15,37,68,.3);transform:rotateY(180deg)}
+.face .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qtag{background:var(--navy2);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;padding:5px 12px;border-radius:999px}
+.atag{background:var(--em2);color:#0f172a;font-size:11px;font-weight:900;letter-spacing:.06em;padding:5px 12px;border-radius:999px}
+.tap{font-size:12px;color:#94a3b8;display:flex;gap:4px;align-items:center}.face.back .tap{color:#a5f3fc}
+.tap .ic{width:14px;height:14px}
+.face .mid{margin:auto;text-align:center;padding:8px 4px;overflow-y:auto;max-height:100%}
+.face .fronttext{font-size:26px;font-weight:800;line-height:1.55;color:#0f172a;white-space:pre-wrap;word-break:break-word}
+.face .backtext{font-size:23px;font-weight:800;line-height:1.55;color:#6ee7b7;white-space:pre-wrap;word-break:break-word}
+.expl{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:13px;text-align:left;margin-top:16px}
+.expl b{font-size:11px;color:#67e8f9;display:block;margin-bottom:4px}
+.expl p{margin:0;font-size:13px;line-height:1.7;color:#f1f5f9}
+.face .hint{text-align:center;font-size:12px}
+.face.front .hint span{background:#ecfeff;color:#0e7490;font-weight:700;padding:7px 16px;border-radius:999px;display:inline-block}
+.face.back .hint{color:rgba(165,243,252,.85)}
+.eval{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.eval button{padding:16px 8px;white-space:nowrap;border-radius:16px;font-weight:900;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center}
+.eval .still{background:#fff;color:#d97706;border:2px solid #fcd34d}
+.eval .got{background:var(--em);color:#fff;border:2px solid var(--em);box-shadow:0 6px 16px rgba(16,185,129,.3)}
+.result{background:#fff;border:1px solid var(--line);border-radius:24px;padding:32px 24px;text-align:center;box-shadow:0 12px 28px rgba(15,23,42,.08)}
+.result .check{width:80px;height:80px;border-radius:50%;background:#d1fae5;color:#059669;display:grid;place-items:center;margin:0 auto 16px}
+.result .check.ic{width:44px;height:44px}
+.result h3{font-size:23px;margin:0 0 8px}.result p{color:var(--mut);font-size:14px;line-height:1.7}
+.scorebox{background:#f8fafc;border-radius:16px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:380px;margin:20px auto}
+.scorebox small{color:var(--mut);font-size:12px}.scorebox b{font-size:27px;display:block}
+.btncol{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.rank{width:96px;height:96px;border-radius:24px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:14px auto;box-shadow:0 12px 24px rgba(0,0,0,.18)}
+.rank small{font-size:10px;font-weight:800;opacity:.9}.rank b{font-size:50px;line-height:1}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:14px}
+.qcard .pill{margin-bottom:12px}
+.qcard h3{font-size:21px;line-height:1.6;margin:0;white-space:pre-wrap;word-break:break-word}
+.choice{width:100%;text-align:left;background:#fff;border:2px solid var(--line);color:var(--ink);border-radius:16px;padding:16px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;line-height:1.55}
+.choice .lab{width:28px;height:28px;border-radius:50%;background:#f1f5f9;color:#475569;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
+.choice .body{display:flex;gap:12px;align-items:center;min-width:0}
+.choice:not(:disabled):hover{border-color:#22d3ee;background:rgba(236,254,255,.4)}
+.choice.correct{background:#ecfdf5;border-color:var(--em);color:#064e3b;box-shadow:0 0 0 3px rgba(52,211,153,.35)}
+.choice.wrong{background:#fff1f2;border-color:#f43f5e;color:#881337;box-shadow:0 0 0 3px rgba(251,113,133,.35)}
+.choice.dim{background:#f8fafc;color:#94a3b8;opacity:.7}
+.choice .ic{width:24px;height:24px}.choice.correct .ic{color:var(--em)}.choice.wrong .ic{color:#f43f5e}
+.feedback{border-radius:16px;padding:20px;border:2px solid;margin-top:4px}
+.feedback.ok{background:rgba(236,253,245,.95);border-color:#6ee7b7}
+.feedback.ng{background:rgba(255,241,242,.95);border-color:#fda4af}
+.feedback .verdict{font-size:18px;font-weight:900;margin-bottom:10px}
+.feedback.ok .verdict{color:#059669}.feedback.ng .verdict{color:#e11d48}
+.feedback .expl2{background:rgba(255,255,255,.85);border-radius:12px;padding:12px;font-size:13px;line-height:1.7;color:#334155;margin-bottom:14px}
+.mistake{background:rgba(255,241,242,.7);border:1px solid #fecdd3;border-radius:12px;padding:14px;text-align:left;font-size:14px;margin-bottom:8px}
+.mistake b{display:block;margin-bottom:5px}
+.mistake .a{color:#047857;font-weight:800;font-size:12px}
+.mistake .y{color:#f43f5e;font-size:12px;margin-top:2px}
+form.create{max-width:768px;margin:0 auto}
+.formhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:18px}
+.formhead h1{font-size:21px;margin:0 0 4px}.formhead p{font-size:13px;color:var(--mut);margin:0}
+.cancel{background:none;border:0;color:var(--mut);font-weight:700;padding:8px}
+.err{background:#fff1f2;border:1px solid #fecdd3;color:#be123c;border-radius:12px;padding:14px;font-size:14px;font-weight:800;margin-bottom:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:20px}
+.field{margin-bottom:16px}.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:6px}
+.field label .req{color:#f43f5e}
+.field input,.field textarea,.field select{width:100%;padding:12px 15px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--ink);outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--em2);box-shadow:0 0 0 3px rgba(52,211,153,.35)}
+.two{display:grid;grid-template-columns:1fr;gap:14px}
+.pubrow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:16px;margin-top:4px}
+.pubrow .l{display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px}
+.switch{width:52px;height:28px;border-radius:999px;border:0;background:#cbd5e1;padding:3px;min-height:28px;flex:none}
+.switch i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.switch.on{background:var(--em)}.switch.on i{transform:translateX(24px)}
+.cardedit{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
+.cardedit .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.del{background:none;border:0;color:#94a3b8;padding:8px;min-width:40px}
+.del:hover{color:#f43f5e}
+.addcard{width:100%;padding:15px;border-radius:18px;border:2px dashed #67e8f9;background:rgba(236,254,255,.45);color:var(--navy2);font-weight:800;display:flex;gap:8px;align-items:center;justify-content:center}
+.savebtn{width:100%;padding:17px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--navy2),#1D4880);color:#fff;font-weight:900;font-size:16px;box-shadow:0 10px 22px rgba(16,42,76,.3);margin-top:20px}
+.profilehead{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;margin-bottom:20px}
+.bigavatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--navy2),#0891b2,var(--em2));padding:4px;flex:none}
+.bigavatar div{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;color:var(--navy2);font-size:19px}
+.profilehead h1{font-size:19px;margin:0 0 6px}
+.profilehead p{color:var(--mut);font-size:13px;margin:0}
+.streakpill{background:#d1fae5;color:#065f46;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.stat .icbox{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
+.stat small{color:var(--mut);font-size:12px;font-weight:700}
+.stat b{font-size:24px;display:block;margin-top:2px}.stat b span{font-size:12px;color:#94a3b8;font-weight:500}
+.mine{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.mine h2{font-size:16px;margin:0 0 14px;display:flex;gap:8px;align-items:center}
+.minerow{padding:14px 0;border-top:1px solid #f1f5f9;display:flex;flex-direction:column;gap:10px}
+.minerow:first-of-type{border-top:0}
+.minerow b{font-size:15px}
+.minebtns{display:flex;gap:8px;align-items:center}
+.minebtns button{border:0;border-radius:9px;padding:9px 15px;font-size:12px;font-weight:800}
+.confirmdel{background:#fff1f2;color:#e11d48!important;border:1px solid #fecdd3!important}
+.pubnote{font-size:12px;color:#94a3b8;line-height:1.6;margin:10px 0 0}
+.backupbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-top:20px}
+.backupbox h2{font-size:16px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.backupbox p{font-size:13px;color:var(--mut);line-height:1.7;margin:0 0 14px}
+.backupbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.editbtn{width:100%;margin-top:10px}
+@media(min-width:640px){.two{grid-template-columns:1fr 1fr}.btncol{flex-direction:row}.btncol .btn{flex:1}.profilehead{flex-direction:row;text-align:left}.flipwrap{height:384px}.face .fronttext{font-size:30px}.face .backtext{font-size:25px}}
+@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}.pcnav{display:flex}.bottomnav{display:none}main{padding-bottom:44px}.stats{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- アイコン（手描きSVG・lucide風） ---------- */
+var ICONS={
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+plusCircle:'<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+checkCircle:'<circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/>',
+xCircle:'<circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/>',
+rotate:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+award:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/>',
+flame:'<path d="M12 22c4 0 7-2.9 7-7 0-3-2-5.5-3.5-7C14 6.5 13 4.5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.6C5 9 5 11 5 13c0 5.1 3 9 7 9z"/>',
+sparkles:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+chevL:'<path d="m14 6-6 6 6 6"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+filter:'<path d="M4 5h16l-6 7v5l-4 2v-7z"/>',
+layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+arrowR:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5"/>'
+};
+function ic(name){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||'')+'</svg>';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- サンプル単語帳（作者は一般名） ---------- */
+var INITIAL=[
+{id:'set-eng-1',title:'共通テスト英語 差がつく重要動詞・熟語',description:'長文読解で文脈判断の鍵になる、多義語や重要熟語を厳選しました。',category:'英単語',tags:['共通テスト','英語','頻出'],author:'えいごノート',authorBadge:'受験生向け',isPublic:true,clips:1248,createdAt:'2026-12-01',cards:[
+{id:'c-eng-1',front:'account for ~',back:'①〜を説明する　②（割合）を占める',explanation:'「〜の理由を説明する」という意味に加え、図表問題で「〜％を占める」という意味で超頻出！'},
+{id:'c-eng-2',front:'address',back:'（問題・課題に）取り組む、対処する',explanation:'動詞のaddressは「演説する」だけでなく「問題に対処する（= deal with）」が長文の定番。'},
+{id:'c-eng-3',front:'attribute A to B',back:'AをBのせいにする（AはBに起因すると考える）',explanation:'A（結果）をB（原因）に帰する、という因果関係を示す重要表現。'},
+{id:'c-eng-4',front:'compromise',back:'妥協する、歩み寄る／（信用などを）損なう',explanation:'ポジティブな「歩み寄り」とネガティブな「品質や安全性を損なう」の両面を押さえよう。'},
+{id:'c-eng-5',front:'take ~ for granted',back:'〜を当然のことと思う',explanation:'that節をとる場合は take it for granted that S V の形になる（形式目的語it）。'},
+{id:'c-eng-6',front:'substantially',back:'かなり、大幅に、実質的に',explanation:'significantly や considerably と並ぶ「大幅な変化」を表す重要副詞。'}]},
+{id:'set-hist-1',title:'日本史 文化史まとめ（飛鳥〜室町）',description:'混同しやすい建築様式・仏像・書物・水墨画を時代ごとにスッキリ整理！',category:'日本史・世界史',tags:['日本史','文化史','受験対策'],author:'れきしマスター',authorBadge:'歴史好き',isPublic:true,clips:892,createdAt:'2026-12-05',cards:[
+{id:'c-hist-1',front:'法隆寺金堂釈迦三尊像の作者は？',back:'止利仏師（鞍作止利）',explanation:'飛鳥文化の代表作。止利様式（アーモンド形の目、仰月形の唇）が特徴。'},
+{id:'c-hist-2',front:'薬師寺東塔の建築様式は何様？',back:'白鳳文化（天平文化の初期）',explanation:'各層に裳階（もこし）がついているため六重に見えるが、実際は三重塔。'},
+{id:'c-hist-3',front:'東大寺南大門金剛力士像を制作した仏師は？',back:'運慶・快慶（慶派）',explanation:'鎌倉文化の代表。力強く写実的な作風で、寄木造（よせぎづくり）で制作された。'},
+{id:'c-hist-4',front:'現存最古の本格的書院造の建物は？',back:'慈照寺銀閣・東求堂同仁斎',explanation:'東山文化（足利義政）。床の間・違い棚・付書院を備え、現代の和室の原型となった。'},
+{id:'c-hist-5',front:'『瓢鮎図（ひょうねんず）』を描いた画僧は？',back:'如拙（じょせつ）',explanation:'北山文化の初期水墨画。「ひょうたんでナマズを押さえるにはどうすればよいか」という禅問答がテーマ。'},
+{id:'c-hist-6',front:'『神皇正統記』を著し南朝の正統性を主張した人物は？',back:'北畠親房',explanation:'南北朝時代の動乱期に常陸国（茨城県）の小田城で執筆した歴史書。'}]},
+{id:'set-chem-1',title:'高校化学 無機化学の沈殿と色・完全攻略',description:'暗記がものをいう金属イオンの沈殿と特有の色を完全網羅。直前確認に最適！',category:'理系・数学',tags:['高校化学','無機化学','沈殿'],author:'理科ノート',authorBadge:'化学まとめ',isPublic:true,clips:1540,createdAt:'2026-12-08',cards:[
+{id:'c-chem-1',front:'Ag⁺ に塩酸（Cl⁻）を加えたときの沈殿の色は？',back:'白色沈殿（AgCl）',explanation:'塩化銀（AgCl）は白色沈殿。濃アンモニア水を加えると錯イオン[Ag(NH₃)₂]⁺となって溶解する。'},
+{id:'c-chem-2',front:'Fe³⁺ にヘキサシアニド鉄(II)酸カリウムを加えたときの色は？',back:'濃青色沈殿（ターンブル青・ベルリン青）',explanation:'Fe³⁺ と [Fe(CN)₆]⁴⁻ の組み合わせで濃青色沈殿。価数の組み合わせ（3と2）で覚えよう！'},
+{id:'c-chem-3',front:'Cu²⁺ に過剰のアンモニア水を加えたときの変化は？',back:'深青色溶液になる（[Cu(NH₃)₄]²⁺）',explanation:'少量のアンモニア水では青白色沈殿Cu(OH)₂を生じるが、過剰に加えると溶けて深青色溶液になる。'},
+{id:'c-chem-4',front:'ZnS（硫化亜鉛）の沈殿の色は？',back:'白色沈殿',explanation:'多くの金属硫化物は黒色だが、ZnSは白、MnSは淡桃色、CdSは黄色と例外の代表格！'},
+{id:'c-chem-5',front:'CrO₄²⁻（クロム酸イオン）と Cr₂O₇²⁻（二クロム酸イオン）の色は？',back:'CrO₄²⁻：黄色 ／ Cr₂O₇²⁻：赤橙色',explanation:'塩基性で黄色のCrO₄²⁻、酸性で赤橙色のCr₂O₇²⁻が安定して存在する。'},
+{id:'c-chem-6',front:'Al³⁺ に過剰のNaOH水溶液を加えるとどうなる？',back:'一度生じた白色沈殿が溶解し無色透明になる',explanation:'両性金属（Al, Zn, Sn, Pb）の水酸化物は、強塩基の過剰添加で錯イオン[Al(OH)₄]⁻となり溶ける。'}]},
+{id:'set-it-1',title:'ITパスポート・基本情報 頻出アルファベット略語',description:'試験で必ず出る横文字・3文字略語を、一言イメージと一緒に覚えよう！',category:'資格・IT',tags:['ITパスポート','基本情報','資格勉強'],author:'IT勉強中',authorBadge:'資格対策',isPublic:true,clips:675,createdAt:'2026-12-10',cards:[
+{id:'c-it-1',front:'ERP（Enterprise Resource Planning）とは？',back:'企業の経営資源（ヒト・モノ・カネ・情報）を統合的に管理する手法・システム',explanation:'基幹業務システムを統合し、経営の効率化と意思決定の迅速化を図る。'},
+{id:'c-it-2',front:'KPI（Key Performance Indicator）とは？',back:'重要業績評価指標（最終目標達成に向けたプロセスの達成度合いを測る指標）',explanation:'最終目標であるKGI（重要目標達成指標）を達成するための中間指標。'},
+{id:'c-it-3',front:'RFI と RFP の違いは？',back:'RFI：情報提供依頼書 ／ RFP：提案依頼書',explanation:'まずベンダーに技術や実績を聞くのがRFI（Information）、具体的なシステム提案を求めるのがRFP（Proposal）。'},
+{id:'c-it-4',front:'DMZ（DeMilitarized Zone）とは？',back:'外部ネットワークと内部ネットワークのどちらからも隔離された緩衝領域（非武装地帯）',explanation:'公開WebサーバーやメールサーバーをDMZに置くことで、万が一侵入されても社内LANへの被害を防ぐ。'},
+{id:'c-it-5',front:'SLA（Service Level Agreement）とは？',back:'サービス提供者と利用者の間で結ばれる、サービスの品質保証に関する合意書',explanation:'稼働率99.9%以上などの数値目標や、未達成時のペナルティなどを明文化する。'}]}
+];
+var CATEGORIES=['すべて','英単語','日本史・世界史','理系・数学','資格・IT','その他'];
+var SAMPLE_IDS={};INITIAL.forEach(function(s){SAMPLE_IDS[s.id]=true;});
+function isSample(set){return !!SAMPLE_IDS[set.id];}
+
+/* ---------- 保存（元コードと同じキー） ---------- */
+function load(key,fallback){try{var s=localStorage.getItem(key);return s?JSON.parse(s):fallback;}catch(e){return fallback;}}
+function save(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+var state={
+tab:'discover',
+sets:load('ring_card_sets_v1',INITIAL),
+clipped:load('ring_clipped_ids_v1',['set-eng-1','set-chem-1']),
+progress:load('ring_card_progress_v1',{}),
+stats:load('ring_stats_v1',{studiedCardsCount:0,quizCompletedCount:0,streakDays:0,lastStudyDate:''}),
+query:'',category:'すべて',onlyClipped:false,
+selectedSetId:null,toast:null,confirmDeleteId:null
+};
+function persist(){save('ring_card_sets_v1',state.sets);save('ring_clipped_ids_v1',state.clipped);save('ring_card_progress_v1',state.progress);save('ring_stats_v1',state.stats);}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function touchStreak(){
+var t=todayStr();if(state.stats.lastStudyDate===t)return;
+var y=new Date();y.setDate(y.getDate()-1);
+state.stats.streakDays=(state.stats.lastStudyDate===todayStr(y))?(state.stats.streakDays||0)+1:1;
+state.stats.lastStudyDate=t;
+}
+var toastTimer=null;
+function showToast(msg){state.toast=msg;render();clearTimeout(toastTimer);toastTimer=setTimeout(function(){state.toast=null;render();},3000);}
+function currentSet(){return state.sets.filter(function(s){return s.id===state.selectedSetId;})[0]||null;}
+function masteredTotal(){return Object.keys(state.progress).filter(function(k){return state.progress[k]==='mastered';}).length;}
+
+/* ---------- 学習・検定のセッション状態 ---------- */
+var study=null,quiz=null,draft=null;
+function newDraft(){return{title:'',description:'',category:'英単語',tags:'',isPublic:true,error:'',
+cards:[{id:'n1',front:'',back:'',explanation:''},{id:'n2',front:'',back:'',explanation:''}]};}
+function startStudy(setId,reviewOnly){
+state.selectedSetId=setId;state.tab='study';
+study={onlyReview:!!reviewOnly,index:0,flipped:false,finished:false};
+render();window.scrollTo(0,0);
+}
+function studyCards(set){
+if(!study.onlyReview)return set.cards;
+var f=set.cards.filter(function(c){return state.progress[c.id]!=='mastered';});
+return f.length?f:set.cards;
+}
+function startQuiz(setId,targetCards){
+state.selectedSetId=setId;state.tab='quiz';
+var set=currentSet();if(!set)return;
+var source=(targetCards&&targetCards.length)?targetCards:set.cards;
+var fallback=['該当するものは存在しない','すべて正しい記述である','条件によって異なるため特定できない','逆の作用・意味を持つ'];
+var questions=shuffle(source).map(function(card){
+var others=shuffle(set.cards.filter(function(c){return c.id!==card.id&&c.back!==card.back;}).map(function(c){return c.back;}));
+var distractors=[];
+others.concat(fallback).forEach(function(b){if(distractors.length<3&&distractors.indexOf(b)<0&&b!==card.back)distractors.push(b);});
+return{card:card,choices:shuffle([card.back].concat(distractors)),correct:card.back};
+});
+quiz={questions:questions,index:0,selected:null,results:[],finished:false};
+render();window.scrollTo(0,0);
+}
+
+/* ---------- 部品 ---------- */
+function setCardHTML(set){
+var total=set.cards.length;
+var mastered=set.cards.filter(function(c){return state.progress[c.id]==='mastered';}).length;
+var pct=total?Math.round(mastered/total*100):0;
+var isClipped=state.clipped.indexOf(set.id)>=0;
+return '<article class="card"><div class="meta"><div class="tagsrow">'
++'<span class="pill">'+esc(set.category)+'</span>'
++'<span class="pill gray">'+ic('layers')+total+'枚</span>'
++(isSample(set)?'<span class="pill amber">サンプル</span>':'')
++(set.isPublic?'':'<span class="pill amber">'+ic('lock')+'非公開</span>')
++'</div><button class="clipbtn'+(isClipped?' on':'')+'" data-act="clip" data-id="'+esc(set.id)+'" aria-label="マイクリップ">'+ic('bookmark')+'<span>'+set.clips+'</span></button></div>'
++'<h2>'+esc(set.title)+'</h2>'
++(set.description?'<p class="desc">'+esc(set.description)+'</p>':'')
++((set.tags&&set.tags.length)?'<div class="hashtags">'+set.tags.map(function(t){return '<span>#'+esc(t)+'</span>';}).join('')+'</div>':'')
++'<div class="cardfoot"><div class="author"><div class="who"><span class="avatar">'+esc((set.author||'?').slice(0,1))+'</span><b>'+esc(set.author)+'</b>'
++(set.authorBadge?'<span class="abadge">'+esc(set.authorBadge)+'</span>':'')
++'</div><span class="rate">習得率 <b>'+pct+'%</b></span></div>'
++'<div class="bar"><i style="width:'+pct+'%"></i></div>'
++'<div class="actions"><button class="btn navy" data-act="study" data-id="'+esc(set.id)+'">'+ic('book')+'カード暗記</button>'
++'<button class="btn em" data-act="quiz" data-id="'+esc(set.id)+'">'+ic('award')+'4択検定</button></div>'
++(set.author==='あなた'?'<button class="btn light editbtn" data-act="editSet" data-id="'+esc(set.id)+'">この単語帳を編集する</button>':'')
++'</div></article>';
+}
+function navHTML(){
+var items=[['discover','search','みつける'],['my-study','book','マイ学習'],['create','plusCircle','作成する'],['profile','user','マイページ']];
+var pc=items.map(function(it){return '<button class="'+(state.tab===it[0]?'on':'')+'" data-act="tab" data-id="'+it[0]+'">'+ic(it[1])+it[2]+'</button>';}).join('');
+var mobile='';
+if(state.tab!=='study'&&state.tab!=='quiz'){
+mobile='<nav class="bottomnav"><div class="row">'+items.map(function(it){
+return '<button class="'+(state.tab===it[0]?'on':'')+'" data-act="tab" data-id="'+it[0]+'">'+ic(it[1])+'<span>'+it[2]+'</span></button>';}).join('')+'</div></nav>';
+}
+return '<header><div class="hwrap">'
++'<button class="logo" data-act="home"><span class="ringmark">輪</span><span><b>ことばの輪</b><small>つなげる知識、ひろげる輪</small></span></button>'
++'<nav class="pcnav">'+pc+'</nav>'
++'<div class="streak">'+ic('flame')+'<span>'+(state.stats.streakDays||0)+'日連続</span></div>'
++'</div></header>'+mobile;
+}
+
+/* ---------- 各画面 ---------- */
+function discoverHTML(){
+var q=state.query.trim().toLowerCase();
+var sets=state.sets.filter(function(s){
+if(state.onlyClipped&&state.clipped.indexOf(s.id)<0)return false;
+if(state.category!=='すべて'&&s.category!==state.category)return false;
+if(q){
+var hay=(s.title+' '+(s.description||'')+' '+(s.tags||[]).join(' ')+' '+(s.author||'')).toLowerCase();
+if(hay.indexOf(q)<0)return false;
+}
+return true;
+});
+var cats=CATEGORIES.map(function(c){
+return '<button class="chip'+(state.category===c&&!state.onlyClipped?' on':'')+'" data-act="cat" data-id="'+esc(c)+'">'+esc(c)+'</button>';
+}).join('');
+var list=sets.length?'<div class="grid">'+sets.map(setCardHTML).join('')+'</div>'
+:'<div class="empty">'+ic('search')+'<h3>該当する単語帳が見つかりませんでした</h3><p>別のキーワードやカテゴリで試すか、新しい単語帳を作成してみましょう！</p><button class="btn navy" style="display:inline-flex;padding:11px 20px" data-act="resetFilter">フィルターをリセット</button></div>';
+return '<section class="hero"><span class="badge">'+ic('sparkles')+'みんなの知識で合格へショートカット</span>'
++'<h1>今日はどの知識をつなげる？</h1>'
++'<div class="search">'+ic('search')+'<input id="searchInput" type="search" placeholder="キーワード、科目、タグで検索（例：共通テスト、化学、略語...）" value="'+esc(state.query)+'">'
++(state.query?'<button class="clear" data-act="clearSearch">クリア</button>':'')+'</div>'
++'<p class="sample-note">最初から入っている4セットはサンプル単語帳です。自分の単語帳は「作成する」から作れます。</p></section>'
++'<div class="filters"><div class="cats">'+cats+'</div>'
++'<button class="clipfilter'+(state.onlyClipped?' on':'')+'" data-act="onlyClipped">'+ic('bookmark')+'マイクリップのみ ('+state.clipped.length+')</button></div>'
++list;
+}
+function myStudyHTML(){
+var mine=state.sets.filter(function(s){return state.clipped.indexOf(s.id)>=0||s.author==='あなた';});
+var reviewSets=state.sets.filter(function(s){return s.cards.some(function(c){return state.progress[c.id]==='review';});});
+var html='<h1 class="page">マイ学習リスト</h1><p class="sub">クリップした単語帳や作成した問題集を効率よく反復しよう</p>';
+if(reviewSets.length){
+html+='<div class="reviewbox"><h2>'+ic('refresh')+'「まだ（要復習）」が残っている単語帳</h2><p>記憶が薄れる前に解き直して「完璧！」に変えましょう。</p>'
++reviewSets.map(function(s){
+var n=s.cards.filter(function(c){return state.progress[c.id]==='review';}).length;
+return '<div class="reviewitem"><div style="min-width:0"><b>'+esc(s.title)+'</b><span>要復習：'+n+'枚</span></div><button data-act="studyReview" data-id="'+esc(s.id)+'">復習する</button></div>';
+}).join('')+'</div>';
+}
+html+=mine.length?'<div class="grid">'+mine.map(setCardHTML).join('')+'</div>'
+:'<div class="empty">'+ic('bookmark')+'<h3>まだ学習中の単語帳がありません</h3><p>「みつける」タブから気になる単語帳をクリップして追加しよう！</p><button class="btn navy" style="display:inline-flex;padding:11px 20px" data-act="tab" data-id="discover">みんなの単語帳を探す</button></div>';
+return html;
+}
+function studyHTML(){
+var set=currentSet();if(!set)return discoverHTML();
+var unmastered=set.cards.filter(function(c){return state.progress[c.id]!=='mastered';}).length;
+var head='<div class="study"><div class="studyhead"><button class="backbtn" data-act="back">'+ic('chevL')+'戻る</button>'
++'<div class="ttl"><small>フラッシュカード暗記</small><h2>'+esc(set.title)+'</h2></div>'
++'<button class="reviewtoggle'+(study.onlyReview?' on':'')+'" data-act="toggleReview" '+((!study.onlyReview&&unmastered===0)?'disabled':'')+'>'+ic('filter')+'要復習のみ ('+unmastered+')</button></div>';
+if(study.finished){
+var got=set.cards.length-unmastered;
+return head+'<div class="result"><div class="check">'+ic('checkCircle')+'</div>'
++'<h3>1周完了！お疲れさまでした！</h3><p>記憶の定着を確かめるために、続けて4択検定に挑戦してみましょう！</p>'
++'<div class="scorebox"><div><small>完璧（覚えた）</small><b style="color:#059669">'+got+'<span style="font-size:12px;color:#94a3b8;font-weight:500"> / '+set.cards.length+'</span></b></div>'
++'<div><small>まだ（要復習）</small><b style="color:#f59e0b">'+unmastered+'<span style="font-size:12px;color:#94a3b8;font-weight:500"> 枚</span></b></div></div>'
++'<div class="btncol">'
++(unmastered>0?'<button class="btn amber" data-act="restartReview">要復習の'+unmastered+'枚だけ繰り返す</button>':'')
++'<button class="btn light" data-act="restartStudy">最初からもう一度</button>'
++'<button class="btn navy" data-act="quiz" data-id="'+esc(set.id)+'">'+ic('award')+'4択検定に挑戦する</button>'
++'</div></div></div>';
+}
+var cards=studyCards(set);
+var card=cards[Math.min(study.index,cards.length-1)];
+var status=state.progress[card.id];
+var statusHTML=status==='mastered'?'<span style="color:#059669">● 習得済み</span>':status==='review'?'<span style="color:#d97706">● 要復習</span>':'<span>● 未学習</span>';
+return head
++'<div class="progressrow"><span>カード '+(study.index+1)+' / '+cards.length+'</span>'+statusHTML+'</div>'
++'<div class="bigbar"><i style="width:'+((study.index+1)/cards.length*100)+'%"></i></div>'
++'<div class="flipwrap" data-act="flip" role="button" aria-label="カードを裏返す"><div class="flipinner'+(study.flipped?' flipped':'')+(study.noAnim?' noanim':'')+'">'
++'<div class="face front"><div class="top"><span class="qtag">QUESTION（表面）</span><span class="tap">'+ic('rotate')+'タップで裏面へ</span></div>'
++'<div class="mid"><div class="fronttext">'+esc(card.front)+'</div></div>'
++'<div class="hint"><span>カードをタップして答えを確認</span></div></div>'
++'<div class="face back"><div class="top"><span class="atag">ANSWER（裏面）</span><span class="tap">'+ic('rotate')+'タップで表面へ</span></div>'
++'<div class="mid"><div class="backtext">'+esc(card.back)+'</div>'
++(card.explanation?'<div class="expl"><b>ポイント解説</b><p>'+esc(card.explanation)+'</p></div>':'')
++'</div><div class="hint">下のボタンで習熟度を記録しよう</div></div>'
++'</div></div>'
++'<div class="eval"><button class="still" data-act="eval" data-id="review">'+ic('xCircle')+'まだ（要復習）</button>'
++'<button class="got" data-act="eval" data-id="mastered">'+ic('checkCircle')+'覚えた！（完璧）</button></div></div>';
+}
+function rankInfo(acc){
+if(acc===100)return{rank:'S',label:'PERFECT MASTER！神レベルの定着度',bg:'linear-gradient(135deg,#fbbf24,#eab308)',color:'#f59e0b'};
+if(acc>=80)return{rank:'A',label:'EXCELLENT！合格圏内の実力です',bg:'linear-gradient(135deg,#34d399,#14b8a6)',color:'#059669'};
+if(acc>=60)return{rank:'B',label:'GOOD！あと一歩で完璧です',bg:'linear-gradient(135deg,#22d3ee,#3b82f6)',color:'#0891b2'};
+return{rank:'C',label:'FIGHT！間違えた問題を復習しよう',bg:'linear-gradient(135deg,#64748b,#334155)',color:'#475569'};
+}
+function quizHTML(){
+var set=currentSet();if(!set||!quiz)return discoverHTML();
+var head='<div class="study"><div class="studyhead"><button class="backbtn" data-act="back">'+ic('chevL')+'終了する</button>'
++'<div class="ttl"><small>'+ic('award')+' ことばの輪 4択実力検定</small><h2>'+esc(set.title)+'</h2></div>'
++'<div style="min-width:64px;text-align:right">'+(quiz.finished?'':'<span style="background:#102A4C;color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px">'+(quiz.index+1)+' / '+quiz.questions.length+'</span>')+'</div></div>';
+if(quiz.finished){
+var correct=quiz.results.filter(function(r){return r.isCorrect;}).length;
+var acc=quiz.questions.length?Math.round(correct/quiz.questions.length*100):0;
+var r=rankInfo(acc);
+var mistakes=quiz.results.filter(function(x){return!x.isCorrect;});
+return head+'<div class="result"><p style="font-size:11px;font-weight:800;letter-spacing:.18em;color:#94a3b8;margin:0">EXAMINATION RESULT</p>'
++'<div class="rank" style="background:'+r.bg+'"><small>RANK</small><b>'+r.rank+'</b></div>'
++'<h3 style="color:'+r.color+';font-size:19px">'+r.label+'</h3>'
++'<p><span style="background:#f8fafc;border:1px solid #f1f5f9;border-radius:16px;padding:12px 22px;display:inline-block">正答率 <b style="font-size:28px;color:#0f172a">'+acc+'%</b> <span style="font-size:12px;color:#94a3b8">（'+correct+' / '+quiz.questions.length+'問正解）</span></span></p>'
++(mistakes.length?'<div style="text-align:left;margin-top:18px"><h4 style="color:#e11d48;font-size:14px;margin:0 0 10px">'+ic('xCircle')+' 間違えた問題（'+mistakes.length+'問）</h4>'
++mistakes.map(function(m){return '<div class="mistake"><b>Q. '+esc(m.card.front)+'</b><div class="a">正解：'+esc(m.card.back)+'</div><div class="y">あなたの回答：'+esc(m.selected)+'</div></div>';}).join('')+'</div>':'')
++'<div class="btncol">'
++(mistakes.length?'<button class="btn rose" data-act="retryMistakes">'+ic('refresh')+'間違えた'+mistakes.length+'問だけ再挑戦</button>':'')
++'<button class="btn em" data-act="retryAll">全問もう一度受験する</button>'
++'<button class="btn light" data-act="back">一覧へ戻る</button></div></div></div>';
+}
+var q=quiz.questions[quiz.index];
+var answered=quiz.selected!==null;
+var choices=q.choices.map(function(choice,i){
+var cls='choice';
+var mark='';
+if(answered){
+if(choice===q.correct){cls+=' correct';mark=ic('checkCircle');}
+else if(choice===quiz.selected){cls+=' wrong';mark=ic('xCircle');}
+else cls+=' dim';
+}
+return '<button class="'+cls+'" data-act="choice" data-i="'+i+'" '+(answered?'disabled':'')+'><span class="body"><span class="lab">'+'ABCD'[i]+'</span><span>'+esc(choice)+'</span></span>'+mark+'</button>';
+}).join('');
+var feedback='';
+if(answered){
+var ok=quiz.selected===q.correct;
+feedback='<div class="feedback '+(ok?'ok':'ng')+'"><div class="verdict">'+(ok?'○ 正解！ナイス！':'× 不正解…')+'</div>'
++(q.card.explanation?'<div class="expl2"><b style="color:#102A4C">ポイント解説</b><br>'+esc(q.card.explanation)+'</div>':'')
++'<button class="btn navy" style="width:100%" data-act="nextQ"><span>'+(quiz.index+1<quiz.questions.length?'次の問題へ進む':'検定結果を見る')+'</span>'+ic('arrowR')+'</button></div>';
+}
+return head+'<div class="bigbar em"><i style="width:'+((quiz.index+1)/quiz.questions.length*100)+'%"></i></div>'
++'<div class="qcard"><span class="pill">第 '+(quiz.index+1)+' 問</span><h3>'+esc(q.card.front)+'</h3></div>'
++choices+feedback+'</div>';
+}
+function createHTML(){
+if(!draft)draft=newDraft();
+var catOptions=CATEGORIES.filter(function(c){return c!=='すべて';}).map(function(c){
+return '<option value="'+esc(c)+'"'+(draft.category===c?' selected':'')+'>'+esc(c)+'</option>';}).join('');
+var cards=draft.cards.map(function(card,i){
+return '<div class="cardedit"><div class="top"><span class="pill">カード #'+(i+1)+'</span>'
++(draft.cards.length>1?'<button type="button" class="del" data-act="delCard" data-id="'+esc(card.id)+'" aria-label="このカードを削除">'+ic('trash')+'</button>':'')
++'</div><div class="two">'
++'<div class="field"><label>表面（問題・単語） <span class="req">*</span></label><input data-draft="front" data-id="'+esc(card.id)+'" value="'+esc(card.front)+'" placeholder="例：おどろく"></div>'
++'<div class="field"><label>裏面（解答・意味） <span class="req">*</span></label><input data-draft="back" data-id="'+esc(card.id)+'" value="'+esc(card.back)+'" placeholder="例：はっと気づく、目が覚める"></div>'
++'</div><div class="field" style="margin-top:14px"><label>解説・覚え方メモ（任意）</label><input data-draft="explanation" data-id="'+esc(card.id)+'" value="'+esc(card.explanation)+'" placeholder="例：現代語の「びっくりする」ではなく「気づく」が重要！"></div></div>';
+}).join('');
+var editing=!!draft.editingId;
+return '<form class="create" id="createForm"><div class="formhead"><div><h1>'+(editing?'単語帳を編集':'新しい単語帳を作成')+'</h1><p>'+(editing?'保存するまで元の単語帳はそのまま残ります':'作ったカードから4択検定も自動で生成されます')+'</p></div>'
++'<button type="button" class="cancel" data-act="cancelCreate">キャンセル</button></div>'
++(draft.error?'<div class="err">'+esc(draft.error)+'</div>':'')
++'<div class="panel">'
++'<div class="field"><label>タイトル <span class="req">*</span></label><input id="dTitle" value="'+esc(draft.title)+'" placeholder="例：中間テスト 古文単語30選"></div>'
++'<div class="field"><label>説明文（任意）</label><textarea id="dDesc" rows="2" placeholder="この問題集のポイントや対象レベルを入力...">'+esc(draft.description)+'</textarea></div>'
++'<div class="two"><div class="field"><label>カテゴリ</label><select id="dCat">'+catOptions+'</select></div>'
++'<div class="field"><label>タグ（スペース区切り）</label><input id="dTags" value="'+esc(draft.tags)+'" placeholder="例：定期テスト 重要暗記"></div></div>'
++'<div class="pubrow"><div class="l">'+ic(draft.isPublic?'globe':'lock')+'<span>'+(draft.isPublic?'みんなに公開する':'自分だけ（非公開）')+'</span></div>'
++'<button type="button" class="switch'+(draft.isPublic?' on':'')+'" data-act="togglePublic" aria-label="公開設定"><i></i></button></div>'
++'<p class="pubnote">※現在はこの端末内のみ保存され、他の人には共有されません。</p>'
++'</div>'
++'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="font-size:16px;margin:0">カード一覧（'+draft.cards.length+'枚）</h2><span style="font-size:12px;color:#64748b">※4択検定のため2枚以上推奨</span></div>'
++cards
++'<button type="button" class="addcard" data-act="addCard">'+ic('plus')+'カードを追加する</button>'
++'<button type="submit" class="savebtn">'+(editing?'変更を保存する':'単語帳を保存する')+'</button></form>';
+}
+function profileHTML(){
+var mine=state.sets.filter(function(s){return s.author==='あなた';});
+var total=state.sets.reduce(function(a,s){return a+s.cards.length;},0);
+function stat(icon,label,value,sub,bg,color){
+return '<div class="stat"><div class="icbox" style="background:'+bg+';color:'+color+'">'+ic(icon)+'</div><small>'+label+'</small><b>'+value+(sub?'<span> '+sub+'</span>':'')+'</b></div>';
+}
+var rows=mine.length?mine.map(function(s){
+var confirming=state.confirmDeleteId===s.id;
+return '<div class="minerow"><div><span class="pill">'+esc(s.category)+'</span> <span style="font-size:12px;color:#94a3b8">'+s.cards.length+'枚</span><div style="margin-top:6px"><b>'+esc(s.title)+'</b></div></div>'
++'<div class="minebtns"><button style="background:#102A4C;color:#fff" data-act="study" data-id="'+esc(s.id)+'">暗記</button>'
++'<button style="background:#10b981;color:#fff" data-act="quiz" data-id="'+esc(s.id)+'">検定</button>'
++'<button style="background:#f1f5f9;color:#334155" data-act="editSet" data-id="'+esc(s.id)+'">編集</button>'
++(confirming
+?'<button class="confirmdel" data-act="deleteSet" data-id="'+esc(s.id)+'">本当に削除する</button><button style="background:#f1f5f9;color:#334155" data-act="cancelDelete">やめる</button>'
+:'<button style="background:none;color:#94a3b8;padding:9px" data-act="askDelete" data-id="'+esc(s.id)+'" aria-label="削除">'+ic('trash')+'</button>')
++'</div></div>';
+}).join('')
+:'<p style="color:#64748b;font-size:14px;text-align:center;background:#f8fafc;border-radius:12px;padding:18px;line-height:1.7">まだ作成した単語帳はありません。「作成する」タブからオリジナル問題集を作ってみましょう！</p>';
+return '<div class="profilehead"><div class="bigavatar"><div>YOU</div></div>'
++'<div><h1>あなた（学習チャレンジャー） <span class="streakpill">継続 '+(state.stats.streakDays||0)+'日目</span></h1>'
++'<p>「知識をつなげて、合格への最短ルートを突き進もう！」</p></div></div>'
++'<div class="stats">'
++stat('flame','連続学習日数',(state.stats.streakDays||0)+'日','','#fffbeb','#f59e0b')
++stat('checkCircle','習得済みカード',masteredTotal()+'枚','/ 全'+total+'枚','#ecfdf5','#059669')
++stat('trophy','4択検定 受験数',(state.stats.quizCompletedCount||0)+'回','','#ecfeff','#0891b2')
++stat('bookmark','クリップ保存数',state.clipped.length+'セット','','#eef2ff','#4f46e5')
++'</div>'
++'<div class="mine"><h2>'+ic('layers')+'あなたが作成した単語帳（'+mine.length+'件）</h2>'+rows+'</div>'
++'<div class="backupbox"><h2>'+ic('layers')+'バックアップ・移行</h2>'
++'<p>単語帳と学習履歴をJSONファイルに書き出せます。機種変更やブラウザのデータ削除に備えて保存しておくと安心です。読み込むと今のデータと置き換わります。</p>'
++'<div class="backupbtns"><button class="btn navy" data-act="exportBackup">JSONで書き出す</button>'
++'<button class="btn light" data-act="importBackup">JSONを読み込む</button></div>'
++'<input type="file" id="backupFile" accept="application/json,.json" style="display:none"></div>';
+}
+
+/* ---------- 描画 ---------- */
+function render(keepSearchFocus){
+var body='';
+if(state.tab==='discover')body=discoverHTML();
+else if(state.tab==='my-study')body=myStudyHTML();
+else if(state.tab==='create')body=createHTML();
+else if(state.tab==='profile')body=profileHTML();
+else if(state.tab==='study')body=studyHTML();
+else if(state.tab==='quiz')body=quizHTML();
+document.getElementById('app').innerHTML=navHTML()
++(state.toast?'<div class="toast">'+ic('sparkles')+'<span>'+esc(state.toast)+'</span></div>':'')
++'<main>'+body+'</main>';
+if(keepSearchFocus){
+var inp=document.getElementById('searchInput');
+if(inp){inp.focus();var v=inp.value;inp.setSelectionRange(v.length,v.length);}
+}
+}
+
+/* ---------- 操作 ---------- */
+function syncDraftFromDOM(){
+if(!draft)return;
+var t=document.getElementById('dTitle');if(t)draft.title=t.value;
+var d=document.getElementById('dDesc');if(d)draft.description=d.value;
+var c=document.getElementById('dCat');if(c)draft.category=c.value;
+var tg=document.getElementById('dTags');if(tg)draft.tags=tg.value;
+document.querySelectorAll('[data-draft]').forEach(function(el){
+var card=draft.cards.filter(function(x){return x.id===el.getAttribute('data-id');})[0];
+if(card)card[el.getAttribute('data-draft')]=el.value;
+});
+}
+function exportBackup(){
+var data={app:'kotoba-no-wa',version:1,exportedAt:new Date().toISOString(),
+sets:state.sets,clipped:state.clipped,progress:state.progress,stats:state.stats};
+var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+var a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='kotoba-no-wa-backup-'+todayStr().replace(/-/g,'')+'.json';
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+showToast('バックアップを書き出しました');
+}
+function validateBackup(data){
+if(!data||typeof data!=='object'||Array.isArray(data))return null;
+if(!Array.isArray(data.sets)||data.sets.length>500)return null;
+for(var i=0;i<data.sets.length;i++){
+var s=data.sets[i];
+if(!s||typeof s!=='object'||typeof s.id!=='string'||!s.id||typeof s.title!=='string'||!s.title.trim())return null;
+if(!Array.isArray(s.cards)||s.cards.length>2000)return null;
+for(var j=0;j<s.cards.length;j++){
+var c=s.cards[j];
+if(!c||typeof c.id!=='string'||typeof c.front!=='string'||typeof c.back!=='string')return null;
+}
+}
+if(data.clipped!==undefined&&!Array.isArray(data.clipped))return null;
+if(data.progress!==undefined&&(typeof data.progress!=='object'||data.progress===null||Array.isArray(data.progress)))return null;
+if(data.stats!==undefined&&(typeof data.stats!=='object'||data.stats===null||Array.isArray(data.stats)))return null;
+return data;
+}
+function importBackupFile(file){
+if(!file)return;
+if(file.size>5*1024*1024){showToast('ファイルが大きすぎます（5MBまで）');return;}
+var reader=new FileReader();
+reader.onload=function(){
+var data;
+try{data=validateBackup(JSON.parse(String(reader.result)));}catch(e){data=null;}
+if(!data){showToast('読み込めないファイルです。今のデータはそのままです');return;}
+var cardCount=data.sets.reduce(function(a,s){return a+s.cards.length;},0);
+if(!window.confirm('単語帳'+data.sets.length+'件・カード'+cardCount+'枚のデータで、今のデータを置き換えますか？'))return;
+state.sets=data.sets;
+state.clipped=Array.isArray(data.clipped)?data.clipped.filter(function(x){return typeof x==='string';}):[];
+state.progress=data.progress||{};
+state.stats=Object.assign({studiedCardsCount:0,quizCompletedCount:0,streakDays:0,lastStudyDate:''},data.stats||{});
+state.confirmDeleteId=null;persist();
+showToast('バックアップを読み込みました');
+};
+reader.onerror=function(){showToast('ファイルを読み込めませんでした');};
+reader.readAsText(file);
+}
+document.addEventListener('click',function(e){
+var el=e.target.closest('[data-act]');if(!el)return;
+var act=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+if(act==='tab'){syncDraftFromDOM();state.tab=id;state.confirmDeleteId=null;render();window.scrollTo(0,0);}
+else if(act==='home'){state.tab='discover';state.onlyClipped=false;render();window.scrollTo(0,0);}
+else if(act==='cat'){state.category=id;state.onlyClipped=false;render();}
+else if(act==='onlyClipped'){state.onlyClipped=!state.onlyClipped;render();}
+else if(act==='clearSearch'){state.query='';render(true);}
+else if(act==='resetFilter'){state.query='';state.category='すべて';state.onlyClipped=false;render();}
+else if(act==='clip'){
+var set=state.sets.filter(function(s){return s.id===id;})[0];
+if(state.clipped.indexOf(id)>=0){
+state.clipped=state.clipped.filter(function(x){return x!==id;});
+if(set)set.clips=Math.max(0,set.clips-1);
+persist();showToast('マイクリップから解除しました');
+}else{
+state.clipped.push(id);if(set)set.clips+=1;
+persist();showToast('マイクリップに保存しました！');
+}
+}
+else if(act==='study'){startStudy(id,false);}
+else if(act==='studyReview'){startStudy(id,true);}
+else if(act==='quiz'){startQuiz(id,null);}
+else if(act==='back'){state.tab='discover';render();window.scrollTo(0,0);}
+else if(act==='flip'){study.noAnim=false;study.flipped=!study.flipped;render();}
+else if(act==='toggleReview'){study.onlyReview=!study.onlyReview;study.index=0;study.flipped=false;study.finished=false;render();}
+else if(act==='restartReview'){study.onlyReview=true;study.index=0;study.flipped=false;study.finished=false;render();}
+else if(act==='restartStudy'){study.onlyReview=false;study.index=0;study.flipped=false;study.finished=false;render();}
+else if(act==='eval'){
+var set2=currentSet();var cards=studyCards(set2);
+var card=cards[Math.min(study.index,cards.length-1)];
+state.progress[card.id]=id;
+state.stats.studiedCardsCount=(state.stats.studiedCardsCount||0)+1;
+touchStreak();persist();
+study.flipped=false;study.noAnim=true;
+if(study.index+1<cards.length)study.index+=1;else study.finished=true;
+render();
+}
+else if(act==='choice'){
+if(quiz.selected!==null)return;
+var q=quiz.questions[quiz.index];
+var choice=q.choices[Number(el.getAttribute('data-i'))];
+quiz.selected=choice;
+var ok=choice===q.correct;
+state.progress[q.card.id]=ok?'mastered':'review';
+touchStreak();persist();
+quiz.results.push({card:q.card,isCorrect:ok,selected:choice});
+render();
+}
+else if(act==='nextQ'){
+if(quiz.index+1<quiz.questions.length){quiz.index+=1;quiz.selected=null;render();window.scrollTo(0,0);}
+else{
+quiz.finished=true;
+state.stats.quizCompletedCount=(state.stats.quizCompletedCount||0)+1;
+touchStreak();persist();render();window.scrollTo(0,0);
+}
+}
+else if(act==='retryMistakes'){
+var mistakes=quiz.results.filter(function(r){return!r.isCorrect;}).map(function(r){return r.card;});
+startQuiz(state.selectedSetId,mistakes);
+}
+else if(act==='retryAll'){startQuiz(state.selectedSetId,null);}
+else if(act==='togglePublic'){syncDraftFromDOM();draft.isPublic=!draft.isPublic;render();}
+else if(act==='addCard'){syncDraftFromDOM();draft.cards.push({id:'n'+Date.now(),front:'',back:'',explanation:''});render();}
+else if(act==='delCard'){syncDraftFromDOM();draft.cards=draft.cards.filter(function(c){return c.id!==id;});render();}
+else if(act==='editSet'){
+var target=state.sets.filter(function(s){return s.id===id;})[0];
+if(target&&target.author==='あなた'){
+draft={editingId:target.id,title:target.title,description:target.description||'',category:target.category,
+tags:(target.tags||[]).join(' '),isPublic:target.isPublic!==false,error:'',
+cards:target.cards.map(function(c){return{id:c.id,front:c.front,back:c.back,explanation:c.explanation||''};})};
+state.tab='create';render();window.scrollTo(0,0);
+}
+}
+else if(act==='cancelCreate'){
+var wasEditing=draft&&draft.editingId;
+draft=newDraft();state.tab=wasEditing?'profile':'discover';render();window.scrollTo(0,0);
+}
+else if(act==='exportBackup'){exportBackup();}
+else if(act==='importBackup'){var bf=document.getElementById('backupFile');if(bf)bf.click();}
+else if(act==='askDelete'){state.confirmDeleteId=id;render();}
+else if(act==='cancelDelete'){state.confirmDeleteId=null;render();}
+else if(act==='deleteSet'){
+state.sets=state.sets.filter(function(s){return s.id!==id;});
+state.clipped=state.clipped.filter(function(x){return x!==id;});
+state.confirmDeleteId=null;persist();showToast('単語帳を削除しました');
+}
+});
+document.addEventListener('input',function(e){
+if(e.target.id==='searchInput'){state.query=e.target.value;render(true);}
+});
+document.addEventListener('change',function(e){
+if(e.target.id==='backupFile'){importBackupFile(e.target.files&&e.target.files[0]);e.target.value='';}
+});
+document.addEventListener('submit',function(e){
+if(e.target.id!=='createForm')return;
+e.preventDefault();syncDraftFromDOM();
+if(!draft.title.trim()){draft.error='単語帳のタイトルを入力してください。';render();window.scrollTo(0,0);return;}
+var valid=draft.cards.filter(function(c){return c.front.trim()&&c.back.trim();});
+if(valid.length<2){draft.error='表面と裏面の両方を入力したカードを最低2枚作成してください。';render();window.scrollTo(0,0);return;}
+var tags=draft.tags.split(/[,、\s]+/).map(function(t){return t.replace(/^#/,'').trim();}).filter(Boolean);
+var now=Date.now();
+if(draft.editingId){
+var idx=-1;
+state.sets.forEach(function(s,i){if(s.id===draft.editingId)idx=i;});
+if(idx<0){draft.error='編集対象の単語帳が見つかりませんでした。';render();return;}
+var orig=state.sets[idx];
+var keptIds={};
+var newCards=valid.map(function(c,i){
+var cid=(c.id&&String(c.id).indexOf('n')!==0)?c.id:('card-'+now+'-'+i);
+keptIds[cid]=true;
+return{id:cid,front:c.front.trim(),back:c.back.trim(),explanation:c.explanation.trim()};
+});
+orig.cards.forEach(function(c){if(!keptIds[c.id])delete state.progress[c.id];});
+state.sets[idx]=Object.assign({},orig,{title:draft.title.trim(),description:draft.description.trim(),
+category:draft.category,tags:tags.length?tags:[draft.category],isPublic:draft.isPublic,cards:newCards});
+persist();draft=newDraft();state.tab='profile';
+showToast('単語帳を更新しました');window.scrollTo(0,0);
+return;
+}
+var newSet={id:'set-custom-'+now,title:draft.title.trim(),description:draft.description.trim(),
+category:draft.category,tags:tags.length?tags:[draft.category],author:'あなた',authorBadge:'オリジナル作成',
+isPublic:draft.isPublic,clips:1,createdAt:todayStr(),
+cards:valid.map(function(c,i){return{id:'card-'+now+'-'+i,front:c.front.trim(),back:c.back.trim(),explanation:c.explanation.trim()};})};
+state.sets.unshift(newSet);
+state.clipped.unshift(newSet.id);
+persist();draft=newDraft();state.tab='discover';state.category='すべて';state.onlyClipped=false;state.query='';
+showToast('新しい単語帳を作成しました！');window.scrollTo(0,0);
+});
+/* キーボード表示中はボトムナビを隠して入力欄を邪魔しない */
+document.addEventListener('focusin',function(e){
+if(e.target.matches('input,textarea,select'))document.body.classList.add('kb');
+});
+document.addEventListener('focusout',function(){
+setTimeout(function(){
+if(!document.activeElement||!document.activeElement.matches('input,textarea,select'))
+document.body.classList.remove('kb');
+},80);
+});
+render();
+</script>
+</body>
+</html>
